@@ -1,6 +1,8 @@
+use aoc26::bench;
+
 fn main() {
-    println!("Part 1: {}", part1(include_str!("../../inputs/d1.txt")),);
-    println!("Part 2: {}", part2(include_str!("../../inputs/d1.txt")));
+    bench("p1", part1, include_str!("../../inputs/d1.txt"));
+    bench("p2", part2, include_str!("../../inputs/d1.txt"));
 }
 
 pub fn part1(input: &str) -> i64 {
@@ -11,15 +13,21 @@ pub fn part2(input: &str) -> i64 {
     solve(input, |a, b| a < b, (0, i32::MAX))
 }
 
-fn solve(input: &str, comparator: impl Fn(i32, i32) -> bool, default: (i64, i32)) -> i64 {
-    let nums = input
-        .trim()
-        .lines()
-        .map(|line| line.parse::<i64>().unwrap());
+fn parse(input: &str) -> impl Iterator<Item = i32> + '_ {
+    let input = input.as_bytes();
 
+    let (chunks, rem) = input.as_chunks::<4>();
+    debug_assert!(rem.is_empty());
+
+    chunks
+        .iter()
+        .map(|[a, b, c, _]| (a - b'0') as i32 * 100 + (b - b'0') as i32 * 10 + (c - b'0') as i32)
+}
+
+fn solve(input: &str, comparator: impl Fn(i32, i32) -> bool, default: (i64, i32)) -> i64 {
     let mut freq: [i32; 1000] = [0; 1000];
 
-    for num in nums {
+    for num in parse(input) {
         freq[num as usize] += 1;
     }
 
